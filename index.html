@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday Dumb 🎉</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  background: radial-gradient(circle at top, #1a0023, #000);
+  color: white;
+}
+
+h1,h2 {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.glass {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.gradient-text {
+  background: linear-gradient(90deg,#ff6bd6,#8b5cf6,#fff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Envelope */
+.envelope {
+  width: 320px;
+  height: 220px;
+  background: pink;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: 1s;
+}
+
+.envelope.open {
+  transform: scale(0.8);
+  opacity: 0;
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  animation: fall linear forwards;
+  z-index: 1000;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Floating Hearts */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 20px;
+  animation: floatUp linear forwards;
+  z-index: 999;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-110vh) translateX(30px);
+    opacity: 0;
+  }
+}
+
+/* Fireworks canvas */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2000;
+}
+
+/* Main */
+#main {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: 1s;
+}
+#main.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIREWORKS -->
+<canvas id="fireworks"></canvas>
+
+<!-- INTRO -->
+<section id="intro" class="h-screen flex flex-col items-center justify-center text-center">
+  <div id="box" class="envelope flex items-center justify-center text-black text-xl font-bold">
+    Open Me 💌
+  </div>
+  <p class="mt-6 text-pink-200">You have a special delivery ✨</p>
+</section>
+
+<!-- MAIN -->
+<main id="main" class="px-6">
+
+  <section class="text-center py-20">
+    <h1 class="text-6xl md:text-8xl gradient-text">
+      Happy Birthday,<br/> Dumb 🎉
+    </h1>
+    <p class="mt-6 text-gray-300">Today is all about you ✨</p>
+  </section>
+
+  <section class="py-16 max-w-3xl mx-auto glass rounded-3xl p-8">
+    <h2 class="text-4xl gradient-text text-center mb-6">A Message For You 💌</h2>
+
+    <p class="text-gray-200 leading-8 text-lg">
+      Dumb, you are someone truly unforgettable.
+      I hope your life becomes brighter, softer, and full of magic.
+      You deserve everything beautiful in this world.
+    </p>
+  </section>
+
+</main>
+
+<script>
+const box = document.getElementById("box");
+const intro = document.getElementById("intro");
+const main = document.getElementById("main");
+
+box.addEventListener("click", () => {
+  box.classList.add("open");
+
+  setTimeout(() => {
+    intro.style.display = "none";
+    main.classList.add("show");
+
+    launchConfetti();
+    startHearts();
+    startFireworks();
+  }, 800);
+});
+
+/* CONFETTI */
+function launchConfetti() {
+  const colors = ["#ff6bd6","#8b5cf6","#fff","#ffd166"];
+
+  for (let i = 0; i < 150; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * window.innerWidth + "px";
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (Math.random()*3+2)+"s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+/* FLOATING HEARTS */
+function startHearts() {
+  setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerText = "💖";
+    h.style.left = Math.random() * window.innerWidth + "px";
+    h.style.fontSize = (Math.random()*20+15) + "px";
+    h.style.animationDuration = (Math.random()*4+3) + "s";
+    document.body.appendChild(h);
+
+    setTimeout(() => h.remove(), 7000);
+  }, 300);
+}
+
+/* FIREWORKS */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function createFirework(x, y) {
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x, y,
+      angle: Math.random() * 2 * Math.PI,
+      speed: Math.random() * 5 + 2,
+      alpha: 1,
+      color: `hsl(${Math.random()*360},100%,60%)`
+    });
+  }
+}
+
+function animateFireworks() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach((p, i) => {
+    p.x += Math.cos(p.angle) * p.speed;
+    p.y += Math.sin(p.angle) * p.speed;
+    p.alpha -= 0.01;
+
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 3, 3);
+
+    if (p.alpha <= 0) particles.splice(i,1);
+  });
+
+  requestAnimationFrame(animateFireworks);
+}
+
+function startFireworks() {
+  animateFireworks();
+  setInterval(() => {
+    createFirework(
+      Math.random() * window.innerWidth,
+      Math.random() * window.innerHeight / 2
+    );
+  }, 600);
+}
+</script>
+
+</body>
+</html>
